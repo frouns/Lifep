@@ -123,5 +123,82 @@ class TestModels(unittest.TestCase):
 
         self.assertEqual(self.kb.get_backlinks("Linked Note"), [])
 
+    def test_task_parsing_from_note(self):
+        note_content = """
+        This is a test note.
+        /todo This is a task.
+        Some other text.
+        /todo Another task to do.
+        /done A completed task.
+        """
+        note = Note(title="Task Note", content=note_content)
+        self.kb.add_note(note)
+
+        tasks = self.kb.get_all_tasks()
+        self.assertEqual(len(tasks), 3)
+
+        incomplete_tasks = [t for t in tasks if t.status == 'incomplete']
+        complete_tasks = [t for t in tasks if t.status == 'complete']
+
+        self.assertEqual(len(incomplete_tasks), 2)
+        self.assertEqual(len(complete_tasks), 1)
+        self.assertEqual({t.content for t in incomplete_tasks}, {"This is a task.", "Another task to do."})
+        self.assertEqual(complete_tasks[0].content, "A completed task.")
+
+    def test_update_note_refreshes_tasks(self):
+        note = Note(title="Task Note", content="/todo Old task.")
+        self.kb.add_note(note)
+        self.assertEqual(len(self.kb.get_all_tasks()), 1)
+
+        self.kb.update_note("Task Note", "/todo New task.\n/todo Another new task.")
+        tasks = self.kb.get_all_tasks()
+        self.assertEqual(len(tasks), 2)
+        self.assertEqual({t.content for t in tasks}, {"New task.", "Another new task."})
+
+    def test_delete_note_removes_tasks(self):
+        note1 = Note(title="Tasks Here", content="/todo task 1")
+        note2 = Note(title="Other Tasks", content="/todo task 2")
+        self.kb.add_note(note1)
+        self.kb.add_note(note2)
+
+        self.assertEqual(len(self.kb.get_all_tasks()), 2)
+
+        self.kb.delete_note("Tasks Here")
+        tasks = self.kb.get_all_tasks()
+        self.assertEqual(len(tasks), 1)
+        self.assertEqual(tasks[0].source_note_title, "Other Tasks")
+
+    def test_update_task_status(self):
+        note = Note(title="Toggle Task Note", content="/todo A task to be toggled.")
+        self.kb.add_note(note)
+
+        tasks = self.kb.get_all_tasks()
+        self.assertEqual(len(tasks), 1)
+        task_id = tasks[0].id
+
+        # Toggle to complete
+        updated_task = self.kb.update_task_status(task_id, "complete")
+        self.assertIsNotNone(updated_task)
+        self.assertEqual(updated_task.status, "complete")
+
+        # Verify note content was updated
+        updated_note = self.kb.get_note("Toggle Task Note")
+        self.assertIn("/done A task to be toggled.", updated_note.content)
+        self.assertNotIn("/todo A task to be toggled.", updated_note.content)
+
+        # Verify the task list is now aware of the 'done' task
+        # The _update_tasks_from_note is not re-run on status toggle, so we need to check the task object itself
+        self.assertEqual(self.kb._tasks[task_id].status, 'complete')
+
+        # Toggle back to incomplete
+        updated_task = self.kb.update_task_status(task_id, "incomplete")
+        self.assertIsNotNone(updated_task)
+        self.assertEqual(updated_task.status, "incomplete")
+
+        # Verify note content was updated back
+        updated_note = self.kb.get_note("Toggle Task Note")
+        self.assertIn("/todo A task to be toggled.", updated_note.content)
+        self.assertNotIn("/done A task to be toggled.", updated_note.content)
+
 if __name__ == '__main__':
     unittest.main()

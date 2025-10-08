@@ -73,3 +73,20 @@ def get_note_backlinks(title: str):
     if not kb.get_note(title):
         raise HTTPException(status_code=404, detail=f"Note with title '{title}' not found.")
     return kb.get_backlinks(title)
+
+@app.get("/tasks", response_model=List[schemas.Task])
+def get_all_tasks():
+    """
+    Retrieve all tasks from all notes.
+    """
+    return kb.get_all_tasks()
+
+@app.put("/tasks/{task_id}", response_model=schemas.Task)
+def update_task_status(task_id: str, task_update: schemas.TaskUpdate):
+    """
+    Update a task's status (e.g., "complete" or "incomplete").
+    """
+    updated_task = kb.update_task_status(task_id, task_update.status)
+    if not updated_task:
+        raise HTTPException(status_code=404, detail=f"Task with ID '{task_id}' not found or update failed.")
+    return updated_task

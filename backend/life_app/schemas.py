@@ -18,3 +18,12 @@ class NoteInDB(NoteBase):
 
     class Config:
         from_attributes = True # Pydantic v2 alias for orm_mode
+
+class Task(BaseModel):
+    id: str
+    content: str
+    status: str  # e.g., "incomplete", "complete"
+    source_note_title: str
+
+class TaskUpdate(BaseModel):
+    status: str # "complete" or "incomplete"

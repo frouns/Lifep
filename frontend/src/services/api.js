@@ -14,3 +14,6 @@ export const updateNote = (title, content) => apiClient.put(`/notes/${title}`, {
 export const deleteNote = (title) => apiClient.delete(`/notes/${title}`);
 export const getDailyNote = () => apiClient.get('/notes/daily');
 export const getBacklinks = (title) => apiClient.get(`/notes/${title}/backlinks`);
+
+export const getTasks = () => apiClient.get('/tasks');
+export const updateTaskStatus = (taskId, data) => apiClient.put(`/tasks/${taskId}`, data);

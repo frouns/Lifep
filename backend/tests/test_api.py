@@ -99,5 +99,44 @@ class TestApi(unittest.TestCase):
         response = self.client.get("/notes/Nonexistent/backlinks")
         self.assertEqual(response.status_code, 404)
 
+    def test_get_all_tasks(self):
+        self.client.post("/notes", json={"title": "Note With Tasks", "content": "/todo Task 1\n/todo Task 2"})
+        self.client.post("/notes", json={"title": "Another Note", "content": "/todo Task 3"})
+        response = self.client.get("/tasks")
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertEqual(len(data), 3)
+        self.assertEqual({t['content'] for t in data}, {"Task 1", "Task 2", "Task 3"})
+
+    def test_update_task_status_api(self):
+        self.client.post("/notes", json={"title": "Task Toggle API", "content": "/todo A task to toggle"})
+
+        # Get the task ID from the /tasks endpoint
+        tasks_response = self.client.get("/tasks")
+        tasks = tasks_response.json()
+        self.assertEqual(len(tasks), 1)
+        task_id = tasks[0]['id']
+
+        # Toggle to complete
+        update_response = self.client.put(f"/tasks/{task_id}", json={"status": "complete"})
+        self.assertEqual(update_response.status_code, 200)
+        updated_task = update_response.json()
+        self.assertEqual(updated_task['status'], "complete")
+
+        # Verify the task list reflects the change
+        tasks_response_after_update = self.client.get("/tasks")
+        tasks_after_update = tasks_response_after_update.json()
+        self.assertEqual(tasks_after_update[0]['status'], "complete")
+
+        # Verify the underlying note content has changed
+        note_response = self.client.get("/notes/Task Toggle API")
+        note = note_response.json()
+        self.assertIn("/done A task to toggle", note['content'])
+        self.assertNotIn("/todo A task to toggle", note['content'])
+
+    def test_update_nonexistent_task_fails(self):
+        response = self.client.put("/tasks/nonexistent-task-id", json={"status": "complete"})
+        self.assertEqual(response.status_code, 404)
+
 if __name__ == '__main__':
     unittest.main()

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import * as api from '../services/api';
 
-const NoteList = ({ onSelectNote, onSelectDailyNote, onNewNote, refreshKey }) => {
+const NoteList = ({ onSelectNote, onSelectDailyNote, onNewNote, onSelectTasksView, refreshKey }) => {
   const [notes, setNotes] = useState([]);
   const [error, setError] = useState(null);
 
@@ -24,6 +24,7 @@ const NoteList = ({ onSelectNote, onSelectDailyNote, onNewNote, refreshKey }) =>
       <h2>Notes</h2>
       {error && <p className="error">{error}</p>}
       <button onClick={onSelectDailyNote}>Daily Note</button>
+      <button onClick={onSelectTasksView}>All Tasks</button>
       <button onClick={onNewNote}>New Note</button>
       <ul>
         {notes.map((note) => (

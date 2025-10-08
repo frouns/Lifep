@@ -1,10 +1,12 @@
 import React, { useState, useCallback } from 'react';
 import NoteList from './components/NoteList';
 import NoteEditor from './components/NoteEditor';
+import TasksView from './components/TasksView';
 import * as api from './services/api';
 import './App.css';
 
 function App() {
+  const [currentView, setCurrentView] = useState('editor'); // 'editor' or 'tasks'
   const [selectedNoteTitle, setSelectedNoteTitle] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [error, setError] = useState(null);
@@ -15,6 +17,7 @@ function App() {
 
   const handleSelectNote = (title) => {
     setSelectedNoteTitle(title);
+    setCurrentView('editor'); // Switch to editor view when a note is selected
   };
 
   const handleSelectDailyNote = useCallback(async () => {
@@ -57,21 +60,31 @@ function App() {
     refreshNotes();
   };
 
+  const handleSelectTasksView = () => {
+    setCurrentView('tasks');
+    setSelectedNoteTitle(null); // Deselect any note when switching to tasks view
+  };
+
   return (
     <div className="app-container">
       <NoteList
         onSelectNote={handleSelectNote}
         onSelectDailyNote={handleSelectDailyNote}
         onNewNote={handleNewNote}
+        onSelectTasksView={handleSelectTasksView}
         refreshKey={refreshKey}
       />
       <main className="main-content">
         {error && <p className="error app-error">{error}</p>}
-        <NoteEditor
-          selectedNoteTitle={selectedNoteTitle}
-          onNoteDeleted={handleNoteDeleted}
-          onNoteSaved={handleNoteSaved}
-        />
+        {currentView === 'editor' ? (
+          <NoteEditor
+            selectedNoteTitle={selectedNoteTitle}
+            onNoteDeleted={handleNoteDeleted}
+            onNoteSaved={handleNoteSaved}
+          />
+        ) : (
+          <TasksView />
+        )}
       </main>
     </div>
   );
