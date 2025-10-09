@@ -111,7 +111,7 @@ body {
 }
 
 
-.note-editor textarea {
+.note-textarea, .note-content-view {
   flex-grow: 1;
   width: 100%;
   background-color: #1e1e1e;
@@ -119,8 +119,34 @@ body {
   color: white;
   padding: 1rem;
   font-size: 1rem;
-  resize: none;
   box-sizing: border-box;
+}
+
+.note-textarea {
+  resize: none;
+}
+
+.note-content-view {
+  overflow-y: auto;
+}
+
+.note-content-view p {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+  white-space: pre-wrap; /* Preserve whitespace and wrap lines */
+}
+
+.wiki-link {
+  color: #61dafb;
+  text-decoration: none;
+  background-color: rgba(97, 218, 251, 0.1);
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+}
+
+.wiki-link:hover {
+  background-color: rgba(97, 218, 251, 0.2);
+  text-decoration: underline;
 }
 
 .note-editor-placeholder {

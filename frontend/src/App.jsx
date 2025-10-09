@@ -81,6 +81,7 @@ function App() {
             selectedNoteTitle={selectedNoteTitle}
             onNoteDeleted={handleNoteDeleted}
             onNoteSaved={handleNoteSaved}
+            onNoteLinkClick={handleSelectNote}
           />
         ) : (
           <TasksView />
